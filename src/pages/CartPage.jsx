@@ -24,8 +24,8 @@ const CartPage = () => {
 
   return (
     <div className="space-y-10">
-      <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
-        <h1 className="text-3xl font-semibold text-stone-900">Shopping Cart</h1>
+      <div className="rounded-[2rem] border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+        <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">Shopping Cart</h1>
         {cartItems.length === 0 ? (
           <div className="mt-8 rounded-[1.75rem] border border-dashed border-stone-300 bg-stone-50 p-10 text-center">
             <p className="text-lg text-stone-600">Your cart is empty.</p>
@@ -36,16 +36,16 @@ const CartPage = () => {
             <div className="space-y-4">
               {resolvedCartItems.map((item) => (
                 <div key={item.id} className="flex flex-col gap-4 rounded-[1.75rem] border border-stone-200 bg-stone-50 p-4 sm:flex-row sm:items-center">
-                  <img src={item.images?.[0]} alt={item.name} className="h-28 w-28 rounded-3xl object-cover" />
+                  <img src={item.images?.[0]} alt={item.name} className="h-24 w-24 rounded-3xl object-cover sm:h-28 sm:w-28" />
                   <div className="flex-1">
                     <h2 className="text-lg font-semibold text-stone-900">{item.name}</h2>
                     <p className="text-sm text-stone-600">Original: {formatCurrency(item.price)}</p>
                     <p className="text-sm text-stone-600">Final: {formatCurrency(getFinalPrice(item.price, item.discount))}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="rounded-full border border-stone-300 px-3 py-2">-</button>
+                    <button aria-label={`Decrease quantity of ${item.name}`} onClick={() => updateQuantity(item.id, item.quantity - 1)} className="min-h-11 min-w-11 rounded-full border border-stone-300 px-3 py-2">-</button>
                     <span className="min-w-[2rem] text-center text-sm font-semibold">{item.quantity}</span>
-                    <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="rounded-full border border-stone-300 px-3 py-2">+</button>
+                    <button aria-label={`Increase quantity of ${item.name}`} onClick={() => updateQuantity(item.id, item.quantity + 1)} className="min-h-11 min-w-11 rounded-full border border-stone-300 px-3 py-2">+</button>
                   </div>
                   <button onClick={() => removeFromCart(item.id)} className="rounded-full border border-stone-300 px-4 py-2 text-sm text-stone-700">Remove</button>
                 </div>
@@ -57,7 +57,7 @@ const CartPage = () => {
                 <p className="mt-2 text-2xl font-semibold text-stone-900">{formatCurrency(subtotal)}</p>
                 <p className="mt-1 text-sm text-stone-600">Savings are recalculated from the latest product prices.</p>
               </div>
-              <button onClick={() => navigate('/checkout')} className="inline-flex rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white">Proceed to checkout</button>
+              <button onClick={() => navigate('/checkout')} className="inline-flex min-h-11 w-full justify-center rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white sm:w-auto">Proceed to checkout</button>
             </div>
           </div>
         )}

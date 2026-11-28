@@ -378,8 +378,8 @@ const AdminOrdersPage = () => {
       </div>
 
       {previewFile ? (
-        <div className="fixed inset-0 z-130 flex items-center justify-center bg-stone-950/45 p-4">
-          <div className="w-full max-w-2xl rounded-4xl border border-stone-200 bg-white p-4 shadow-xl">
+        <div className="fixed inset-0 z-130 flex items-start justify-center overflow-y-auto bg-stone-950/45 p-4 sm:items-center">
+          <div className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-y-auto rounded-4xl border border-stone-200 bg-white p-4 shadow-xl">
             <div className="flex items-center justify-between">
               <p className="text-lg font-semibold text-stone-900">{previewFile.fileName}</p>
               <button type="button" onClick={() => { URL.revokeObjectURL(previewFile.objectUrl); setPreviewFile(null); }} className="rounded-full border border-stone-300 px-3 py-2 text-sm text-stone-700">Close</button>
@@ -396,11 +396,11 @@ const AdminOrdersPage = () => {
       ) : null}
 
       {deleteTarget ? (
-        <div className="fixed inset-0 z-120 flex items-center justify-center bg-stone-950/40 p-4">
-          <div className="w-full max-w-md rounded-4xl border border-stone-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-120 flex items-start justify-center overflow-y-auto bg-stone-950/40 p-4 sm:items-center">
+          <div className="my-auto w-full max-w-md rounded-4xl border border-stone-200 bg-white p-5 shadow-xl sm:p-6">
             <p className="text-lg font-semibold text-stone-900">Delete order?</p>
             <p className="mt-3 text-sm text-stone-600">Are you sure you want to delete this order?</p>
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
               <button type="button" onClick={() => setDeleteTarget(null)} className="rounded-full border border-stone-300 px-4 py-2 text-sm text-stone-700">Cancel</button>
               <button type="button" onClick={handleDeleteOrder} className="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white">Delete</button>
             </div>

@@ -49,8 +49,8 @@ const CustomOrderPage = () => {
   };
 
   return (
-    <div className="rounded-4xl border border-stone-200 bg-white p-8 shadow-sm">
-      <h1 className="text-3xl font-semibold text-stone-900">Custom Products</h1>
+    <div className="rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
+      <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">Custom Products</h1>
       <p className="mt-3 text-stone-600">Share your idea, upload your file, and we’ll turn it into a premium custom print.</p>
       <form onSubmit={handleSubmit} className="mt-8 grid gap-6">
         <div className="grid gap-4 md:grid-cols-2">
@@ -110,7 +110,7 @@ const CustomOrderPage = () => {
             <input name="stlFile" type="file" accept=".stl" onChange={handleFileChange} className="w-full text-sm text-stone-700" />
           </label>
         </div>
-        <button type="submit" className="inline-flex rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white">Submit request</button>
+        <button type="submit" className="inline-flex min-h-11 w-full justify-center rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white sm:w-auto">Submit request</button>
         {message ? <p className="rounded-3xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p> : null}
       </form>
     </div>

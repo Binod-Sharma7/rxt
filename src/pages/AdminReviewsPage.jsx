@@ -71,11 +71,11 @@ const AdminReviewsPage = () => {
 
   return (
     <div className="space-y-8">
-      <div className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
-        <h1 className="text-3xl font-semibold text-stone-900">Reviews</h1>
+      <div className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+        <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">Reviews</h1>
         <p className="mt-3 text-stone-600">Moderate customer reviews and approve or remove content.</p>
       </div>
-      <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+      <div className="rounded-[2rem] border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search reviews" className="w-full rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none md:max-w-sm" />
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-sm outline-none">

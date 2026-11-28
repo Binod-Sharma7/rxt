@@ -60,7 +60,7 @@ const ProductsPage = () => {
       <PageHeader eyebrow="Collections" title="Browse our products by category" description="Search by product name, price, or popularity and discover premium recycled pieces for homes, gifts, and custom projects." />
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <aside className="rounded-4xl border border-stone-200 bg-white p-6 shadow-sm">
+        <aside className="rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.25em] text-stone-700">
             <SlidersHorizontal size={16} /> Filters
           </div>
@@ -77,12 +77,12 @@ const ProductsPage = () => {
         </aside>
 
         <div className="space-y-6">
-          <div className="flex flex-col gap-4 rounded-4xl border border-stone-200 bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4 rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={18} />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products" className="w-full rounded-full border border-stone-200 bg-stone-50 py-3 pl-12 pr-4 outline-none" />
             </div>
-            <select value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-full border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none">
+            <select value={sort} onChange={(event) => setSort(event.target.value)} className="w-full rounded-full border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none md:w-auto">
               <option value="popularity">Sort by Popularity</option>
               <option value="price">Sort by Price</option>
               <option value="newest">Sort by Newest</option>
@@ -92,7 +92,7 @@ const ProductsPage = () => {
           <SectionHeading eyebrow="Products" title={selectedCategory ? categories.find((category) => category.id === selectedCategory)?.name || 'Selected category' : 'All available products'} description="Each product page includes images, dimensions, stock status, colors, and a simple add-to-cart experience." />
 
           {error ? <StateCard tone="error" title="Unable to load products" description={error} /> : null}
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid min-w-0 gap-6 sm:grid-cols-2">
             {!error && filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
           {!error && filteredProducts.length === 0 ? <StateCard title="No products found" description="Try another search term or clear the current filters." /> : null}

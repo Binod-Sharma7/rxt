@@ -28,7 +28,7 @@ const AdminLayout = () => {
   }, [token]);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
       <AdminSidebar counts={counts} />
       <div className="space-y-6">
         <Outlet context={{ counts }} />

@@ -26,8 +26,8 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-xl rounded-[2rem] border border-stone-200 bg-white p-10 shadow-sm">
-      <h1 className="text-3xl font-semibold text-stone-900">Create an account</h1>
+    <div className="mx-auto max-w-xl rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-10">
+      <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">Create an account</h1>
       <p className="mt-3 text-stone-600">Start ordering custom prints and managing your profile.</p>
       <form onSubmit={handleSubmit} className="mt-8 space-y-6">
         {error ? <p className="rounded-3xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}

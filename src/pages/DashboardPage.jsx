@@ -315,10 +315,10 @@ const DashboardPage = () => {
     // Items listed at top
     const itemChips = !order.isCustomOrder && order.items?.length
       ? order.items.map((item, index) => (
-          <span key={`${order.id}-item-${index}`} className="rounded-full bg-stone-900 px-3 py-1 text-xs font-semibold text-white">
-            {item.name} × {item.quantity}
-          </span>
-        ))
+        <span key={`${order.id}-item-${index}`} className="rounded-full bg-stone-900 px-3 py-1 text-xs font-semibold text-white">
+          {item.name} × {item.quantity}
+        </span>
+      ))
       : null;
 
     return (
@@ -392,18 +392,41 @@ const DashboardPage = () => {
             {renderProductDetails(order)}
             {priceBreakdown}
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-600">
+
+            <div className="flex flex-wrap items-center gap-3 text-sm">
               {order.paymentMethod === 'Cash On Delivery' ? (
-                <span className="inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] bg-amber-100 text-amber-700">Payment: Cash On Delivery</span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  Payment: Cash On Delivery
+                </span>
+              ) : order.paymentMethod?.toLowerCase().includes('esewa') ? (
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 shadow-sm">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
+                    ✓
+                  </span>
+                  eSewa Payment · {order.resolvedPaymentStatus}
+                </span>
               ) : (
+                <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${paymentTone(order.resolvedPaymentStatus)}`}>
+                  {order.resolvedPaymentStatus}
+                </span>
+              )}
+
+              {order.paymentMethod !== 'Cash On Delivery' && (
                 <>
-                  <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${paymentTone(order.resolvedPaymentStatus)}`}>{order.resolvedPaymentStatus}</span>
-                  <span>via {order.paymentMethod}</span>
-                  <span>Paid: {formatCurrency(order.resolvedAmountPaid || 0)}</span>
-                  {order.resolvedRemainingAmount > 0 && <span>Due: {formatCurrency(order.resolvedRemainingAmount)}</span>}
+                  <span className="text-stone-500">
+                    Paid: <strong className="text-stone-800">{formatCurrency(order.resolvedAmountPaid || 0)}</strong>
+                  </span>
+
+                  {order.resolvedRemainingAmount > 0 && (
+                    <span className="text-rose-600">
+                      Due: <strong>{formatCurrency(order.resolvedRemainingAmount)}</strong>
+                    </span>
+                  )}
                 </>
               )}
             </div>
+
 
             <p className="text-xs text-stone-400">Ordered {order.displayOrderDate.toLocaleDateString()} · Est. {order.displayEstimatedDelivery}</p>
           </div>
@@ -506,13 +529,13 @@ const DashboardPage = () => {
           ['Total paid', formatCurrency(totalSpent)],
           ['Favourites', favouriteProducts.length]
         ].map(([label, value]) => (
-          <div key={label} className="rounded-4xl border border-stone-200 bg-white p-8 shadow-sm">
+          <div key={label} className="rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
             <p className="text-sm uppercase tracking-[0.3em] text-stone-500">{label}</p>
             <p className="mt-4 text-3xl font-semibold text-stone-900">{value}</p>
           </div>
         ))}
       </div>
-      <div className="rounded-4xl border border-stone-200 bg-white p-8 shadow-sm">
+      <div className="rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
         <h2 className="text-xl font-semibold text-stone-900">Quick account snapshot</h2>
         <p className="mt-3 text-stone-600">Use the dashboard menu to manage profile, favourites, purchases, and tracking updates.</p>
       </div>
@@ -689,7 +712,7 @@ const DashboardPage = () => {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
       <aside className="rounded-4xl border border-stone-200 bg-white p-6 shadow-sm">
         <p className="text-sm uppercase tracking-[0.3em] text-amber-700">Customer Menu</p>
         <div className="mt-6 space-y-2">

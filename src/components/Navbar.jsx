@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShoppingBag, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -54,6 +54,15 @@ const Navbar = () => {
     return links;
   }, [isAdmin]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
+
   const handleLogout = async () => {
     if (loggingOut) return;
 
@@ -73,7 +82,7 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
         {/* Logo and Brand */}
         <Link to="/" className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-stone-200 bg-white">
@@ -87,11 +96,11 @@ const Navbar = () => {
             />
           </div>
 
-          <div>
-            <p className="text-lg font-semibold text-stone-900">
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-stone-900 sm:text-lg">
               ReforgedX
             </p>
-            <p className="text-xs uppercase tracking-[0.3em] text-stone-500">
+            <p className="hidden text-xs uppercase tracking-[0.3em] text-stone-500 min-[400px]:block">
               We See Waste As A Resource
             </p>
           </div>
@@ -115,13 +124,13 @@ const Navbar = () => {
         </nav>
 
         {/* Right Side Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {!isAdmin && (
             <>
               <Link
                 to="/products"
                 aria-label="Search products"
-                className="hidden rounded-full border border-stone-200 p-2 text-stone-700 sm:block"
+                className="hidden min-h-11 min-w-11 rounded-full border border-stone-200 p-2 text-stone-700 sm:block"
               >
                 <Search size={18} />
               </Link>
@@ -129,7 +138,7 @@ const Navbar = () => {
               <Link
                 to="/cart"
                 aria-label="Shopping cart"
-                className="relative rounded-full border border-stone-200 p-2 text-stone-700"
+                className="relative min-h-11 min-w-11 rounded-full border border-stone-200 p-2 text-stone-700"
               >
                 <ShoppingBag size={18} />
                 <span className="absolute -right-1 -top-1 rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
@@ -144,7 +153,7 @@ const Navbar = () => {
               <Link
                 to={isAdmin ? '/admin' : '/dashboard'}
                 aria-label="Profile"
-                className="rounded-full border border-stone-200 p-1 text-stone-700"
+                className="min-h-11 min-w-11 rounded-full border border-stone-200 p-1 text-stone-700"
               >
                 {user.profileImage ? (
                   <img
@@ -169,7 +178,7 @@ const Navbar = () => {
           ) : (
             <Link
               to="/login"
-              className="rounded-full border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700"
+              className="hidden rounded-full border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 sm:inline-flex"
             >
               Login
             </Link>
@@ -180,7 +189,8 @@ const Navbar = () => {
             onClick={() => setOpen((state) => !state)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
-            className="rounded-full border border-stone-200 p-2 text-stone-700 lg:hidden"
+            aria-controls="mobile-navigation"
+            className="min-h-11 min-w-11 rounded-full border border-stone-200 p-2 text-stone-700 lg:hidden"
           >
             <Menu size={18} />
           </button>
@@ -189,7 +199,7 @@ const Navbar = () => {
 
       {/* Mobile Navigation */}
       {open && (
-        <div className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
+        <div id="mobile-navigation" className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3">
             {visibleLinks.map((link) => (
               <NavLink

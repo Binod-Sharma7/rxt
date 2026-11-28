@@ -11,9 +11,9 @@ const AdminSidebar = ({ counts }) => {
   const location = useLocation();
 
   return (
-    <aside className="rounded-4xl border border-stone-200 bg-white p-6 shadow-sm">
+    <aside className="rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
       <p className="text-sm uppercase tracking-[0.3em] text-amber-700">Admin</p>
-      <div className="mt-6 space-y-3">
+      <div className="mt-6 grid grid-cols-2 gap-2 space-y-0 sm:grid-cols-4 lg:block lg:space-y-3">
         {links.map((item) => {
           const isActive = location.pathname === item.to;
           return (
@@ -21,7 +21,7 @@ const AdminSidebar = ({ counts }) => {
               key={item.to}
               to={item.to}
               end
-              className={`flex items-center justify-between rounded-3xl px-4 py-3 text-sm font-medium ${isActive ? 'bg-stone-900 text-white' : 'text-stone-700 hover:bg-stone-100'}`}
+              className={`flex min-h-11 items-center justify-between rounded-3xl px-3 py-3 text-sm font-medium sm:px-4 ${isActive ? 'bg-stone-900 text-white' : 'text-stone-700 hover:bg-stone-100'}`}
             >
               <span>{item.label}</span>
               {item.to === '/admin/orders' || item.to === '/admin/reviews' ? (
