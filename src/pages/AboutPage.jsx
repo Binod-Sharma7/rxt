@@ -10,7 +10,7 @@ const teamMembers = [
     name: 'Rupesh Malla',
     role: 'Founder & CEO',
     desc: 'Designs refined 3D printed objects and packaging. Guides product strategy and sustainability vision.',
-    photo: assets.teamRupesh?.url || '',
+    photo: assets.teamRupesh?.url || 'https://res.cloudinary.com/jwoloh7i/image/upload/v1792061645/9d91420f-fdae-44a8-8310-8efd4bd85724.jpg',
   },
   {
     name: 'Ashika Kunwar',
@@ -22,7 +22,7 @@ const teamMembers = [
     name: 'Binod Sharma',
     role: 'Co-founder, Growth lead & Technical head',
     desc: 'Oversees technical development and growth initiatives.',
-    photo: assets.teamBinod?.url || '',
+    photo: assets.teamBinod?.url || 'https://res.cloudinary.com/jwoloh7i/image/upload/v1792061511/Headphones_and_Plaid_Portrait.png',
   },
 ];
 
