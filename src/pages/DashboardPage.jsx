@@ -713,11 +713,11 @@ const DashboardPage = () => {
 
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-      <aside className="rounded-4xl border border-stone-200 bg-white p-6 shadow-sm">
-        <p className="text-sm uppercase tracking-[0.3em] text-amber-700">Customer Menu</p>
-        <div className="mt-6 space-y-2">
+      <aside className="self-start rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5 lg:sticky lg:top-28">
+        <p className="px-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Your account</p>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
           {sections.map((section) => (
-            <button key={section} type="button" onClick={() => setActiveSection(section)} className={`w-full rounded-3xl px-4 py-3 text-left text-sm font-medium ${activeSection === section ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}`}>
+            <button key={section} type="button" onClick={() => setActiveSection(section)} aria-current={activeSection === section ? 'page' : undefined} className={`dashboard-nav-link ${activeSection === section ? 'active' : ''}`}>
               {section}
             </button>
           ))}
@@ -725,9 +725,10 @@ const DashboardPage = () => {
       </aside>
 
       <section className="space-y-6">
-        <div className="rounded-4xl border border-stone-200 bg-white p-8 shadow-sm">
-          <h1 className="text-3xl font-semibold text-stone-900">Dashboard</h1>
-          <p className="mt-3 text-stone-600">Welcome back, {user?.name}. Manage your profile, favourites, and orders in one place.</p>
+        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">{activeSection === 'Dashboard' ? 'Account overview' : 'Your account'}</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-stone-900">{activeSection}</h1>
+          <p className="mt-3 text-sm leading-6 text-stone-600">Welcome back, {user?.name}. Manage your profile, favourites, and orders in one place.</p>
         </div>
         {sectionView[activeSection]}
       </section>

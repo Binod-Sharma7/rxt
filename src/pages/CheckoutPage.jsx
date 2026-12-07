@@ -1,6 +1,7 @@
 
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../components/ToastProvider';
@@ -14,6 +15,8 @@ import {
   getFinalPrice,
   getDiscountAmount
 } from '../services/pricing';
+import PageHeader from '../components/PageHeader';
+import StateCard from '../components/StateCard';
 
 const CheckoutPage = () => {
   const { user } = useAuth();
@@ -253,15 +256,23 @@ const CheckoutPage = () => {
   };
 
   return (
-    <div className="rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
-      <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">
-        Checkout
-      </h1>
+    <div className="space-y-8">
+      <PageHeader eyebrow="Order details" title="Checkout" description="Confirm your delivery information and payment method to place your order." />
+      <div className="rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
+        <div className="mb-7 flex items-center justify-between gap-4 border-b border-stone-200 pb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Complete your order</p>
+            <h2 className="mt-1 text-xl font-semibold text-stone-900">Delivery & payment</h2>
+          </div>
+          <span className="hidden rounded-full bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600 sm:inline">Secure checkout</span>
+        </div>
 
       {resolvedCartItems.length === 0 ? (
-        <p className="mt-6 text-stone-600">
-          Add items to your cart before checking out.
-        </p>
+        <StateCard
+          title="Your cart is empty"
+          description="Add a product to your cart before checking out."
+          action={<Link to="/products" className="brand-btn brand-btn-primary">Browse products</Link>}
+        />
       ) : (
         <form
           onSubmit={handleSubmit}
@@ -592,6 +603,7 @@ const CheckoutPage = () => {
           </button>
         </form>
       )}
+      </div>
     </div>
   );
 };

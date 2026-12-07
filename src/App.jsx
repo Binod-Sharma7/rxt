@@ -8,6 +8,7 @@ import ProductDetailsPage from './pages/ProductDetailsPage';
 import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
@@ -56,6 +57,7 @@ const App = () => (
             <Route path="cart" element={<CustomerOnlyRoute><CartPage /></CustomerOnlyRoute>} />
             <Route path="checkout" element={<CustomerOnlyRoute><CheckoutPage /></CustomerOnlyRoute>} />
             <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
             <Route path="admin-login" element={<AdminLoginPage />} />
             <Route path="adminlogin" element={<Navigate to="/" replace />} />
             <Route path="about" element={<AboutPage />} />

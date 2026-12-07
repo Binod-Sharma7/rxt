@@ -65,53 +65,54 @@ const ContactPage = () => {
   };
 
   return (
-    <div className="space-y-10">
-      <SectionHeading eyebrow="Contact" title="Get in touch with ReforgedX" description="Have a question, custom order idea, or wholesale inquiry? We're ready to help." />
+    <div className="space-y-8">
+      <SectionHeading eyebrow="Contact" title="Let's make something useful." description="Have a question or a project in mind? Get in touch with the ReforgedX team." />
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_0.9fr]">
-        <div className="rounded-4xl border border-stone-200 bg-white p-8 shadow-sm">
-          <div className="space-y-6">
-            <div className="flex items-center gap-4 rounded-3xl bg-stone-50 p-5">
-              <Phone size={20} className="text-amber-700" />
+      <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="rounded-3xl bg-stone-900 p-5 text-white sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Contact information</p>
+          <div className="mt-6 space-y-3">
+            <a href="tel:+9779708669389" className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.08]">
+              <Phone size={19} className="mt-0.5 shrink-0 text-emerald-300" />
               <div>
-                <p className="text-sm uppercase tracking-[0.25em] text-stone-500">Phone</p>
-                <p className="mt-2 text-base text-stone-900">+977 9708669389</p>
+                <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-400">Phone</p>
+                <p className="mt-1 text-sm font-medium text-white">+977 9708669389</p>
               </div>
-            </div>
-            <div className="flex items-center gap-4 rounded-3xl bg-stone-50 p-5">
-              <Mail size={20} className="text-amber-700" />
+            </a>
+            <a href="mailto:sharmabinod9844976377@gmail.com" className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.08]">
+              <Mail size={19} className="mt-0.5 shrink-0 text-emerald-300" />
               <div>
-                <p className="text-sm uppercase tracking-[0.25em] text-stone-500">Email</p>
-                <p className="mt-2 text-base text-stone-900">sharmabinod9844976377@gmail.com</p>
+                <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-400">Email</p>
+                <p className="mt-1 break-all text-sm font-medium text-white">sharmabinod9844976377@gmail.com</p>
               </div>
-            </div>
-            <div className="flex items-center gap-4 rounded-3xl bg-stone-50 p-5">
-              <MapPin size={20} className="text-amber-700" />
+            </a>
+            <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <MapPin size={19} className="mt-0.5 shrink-0 text-emerald-300" />
               <div>
-                <p className="text-sm uppercase tracking-[0.25em] text-stone-500">Location</p>
-                <p className="mt-2 text-base text-stone-900">Lamachaur, Pokhara, Kaski, Nepal</p>
+                <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-400">Location</p>
+                <p className="mt-1 text-sm font-medium text-white">Lamachaur, Pokhara, Kaski, Nepal</p>
               </div>
             </div>
 
-            <div className="rounded-3xl bg-stone-50 p-5">
-              <p className="text-sm uppercase tracking-[0.25em] text-stone-500">Follow us</p>
+            <div className="rounded-2xl border border-white/10 p-4">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-400">Follow ReforgedX</p>
               <div className="mt-4 flex gap-3">
                 <a
                   href="https://www.facebook.com/profile.php?id=61592229504780"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-100"
+                  className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-stone-200 transition hover:border-emerald-400 hover:text-emerald-300"
                 >
-                  <span className="text-amber-700"><FacebookIcon /></span>
+                  <span className="text-emerald-300"><FacebookIcon /></span>
                   Facebook
                 </a>
                 <a
                   href="https://www.instagram.com/reforgedx/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-100"
+                  className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-stone-200 transition hover:border-emerald-400 hover:text-emerald-300"
                 >
-                  <span className="text-amber-700"><InstagramIcon /></span>
+                  <span className="text-emerald-300"><InstagramIcon /></span>
                   Instagram
                 </a>
               </div>
@@ -119,32 +120,32 @@ const ContactPage = () => {
           </div>
         </div>
 
-        <div className="rounded-4xl border border-stone-200 bg-white p-8 shadow-sm">
-          <p className="text-sm uppercase tracking-[0.3em] text-amber-700">Send a message</p>
-          <h2 className="mt-4 text-3xl font-semibold text-stone-900">Contact form</h2>
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-            <label className="block space-y-2">
+        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Send a message</p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-stone-900">Tell us how we can help.</h2>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <label className="block space-y-1.5">
               <span className="text-sm font-medium text-stone-700">Name</span>
-              <input name="name" value={form.name} onChange={handleChange} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
+              <input name="name" value={form.name} onChange={handleChange} required className="brand-field" autoComplete="name" />
             </label>
-            <label className="block space-y-2">
+            <label className="block space-y-1.5">
               <span className="text-sm font-medium text-stone-700">Email</span>
-              <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
+              <input name="email" type="email" value={form.email} onChange={handleChange} required className="brand-field" autoComplete="email" />
             </label>
-            <label className="block space-y-2">
+            <label className="block space-y-1.5">
               <span className="text-sm font-medium text-stone-700">Subject</span>
-              <input name="subject" value={form.subject} onChange={handleChange} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
+              <input name="subject" value={form.subject} onChange={handleChange} required className="brand-field" />
             </label>
-            <label className="block space-y-2">
+            <label className="block space-y-1.5">
               <span className="text-sm font-medium text-stone-700">Message</span>
-              <textarea name="message" rows={5} value={form.message} onChange={handleChange} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
+              <textarea name="message" rows={5} value={form.message} onChange={handleChange} required className="brand-field min-h-32 resize-y" />
             </label>
             {feedback.text ? (
-              <p className={`rounded-3xl px-4 py-3 text-sm ${feedback.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+              <p role={feedback.type === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm ${feedback.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>
                 {feedback.text}
               </p>
             ) : null}
-            <button type="submit" disabled={sending} className="inline-flex rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={sending} className="brand-btn brand-btn-primary w-full sm:w-auto">
               {sending ? 'Sending...' : 'Send message'}
             </button>
           </form>

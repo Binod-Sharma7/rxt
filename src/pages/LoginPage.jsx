@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ToastProvider';
+import AuthPanel from '../components/AuthPanel';
+import { ArrowRight } from 'lucide-react';
 
 const LoginPage = () => {
   const { loginWithGoogle, loginWithApple, loading } = useAuth();
@@ -33,28 +35,28 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-xl rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-10">
-      <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">Login</h1>
-      <p className="mt-3 text-stone-600">Access your orders, cart, and profile.</p>
-      <div className="mt-8 space-y-3">
-        {error ? <p className="rounded-3xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
-        <button
-          type="button"
-          onClick={() => runProviderLogin(loginWithGoogle)}
-          disabled={loading}
-          className="w-full cursor-pointer rounded-full border border-stone-300 px-6 py-3 text-sm font-semibold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Continue with Google
-        </button>
-
-        <button
-          type="button"
-          onClick={() => runProviderLogin(loginWithApple)}
-          disabled={loading}
-          className="w-full cursor-pointer rounded-full border border-stone-300 px-6 py-3 text-sm font-semibold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Continue with Apple
-        </button>
+    <div className="auth-layout">
+      <AuthPanel
+        eyebrow="Your ReforgedX account"
+        title="Stay connected to what you create."
+        description="Sign in to manage your profile, orders, and saved products."
+      />
+      <div className="auth-form-panel">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Welcome back</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-stone-900">Sign in</h1>
+        <p className="mt-2 text-sm leading-6 text-stone-600">Choose a sign-in method to continue to your account.</p>
+        <div className="mt-7 space-y-3">
+          {error ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
+          <button type="button" onClick={() => runProviderLogin(loginWithGoogle)} disabled={loading} className="brand-btn brand-btn-secondary w-full">
+            {loading ? 'Connecting...' : 'Continue with Google'}
+          </button>
+          <button type="button" onClick={() => runProviderLogin(loginWithApple)} disabled={loading} className="brand-btn brand-btn-secondary w-full">
+            Continue with Apple
+          </button>
+        </div>
+        <p className="mt-7 text-sm text-stone-600">
+          New to ReforgedX? <Link to="/register" className="font-semibold text-emerald-700 hover:text-emerald-800">Create an account <ArrowRight className="inline" size={14} /></Link>
+        </p>
       </div>
     </div>
   );

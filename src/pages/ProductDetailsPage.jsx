@@ -1,11 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Heart, ShoppingBag, Star, Tag } from 'lucide-react';
-import { createReview, getFavourites, getOrders, getProductById, getProductReviews, toggleFavourite } from '../services/api';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Heart, Minus, Plus, ShoppingBag, Star, Tag } from 'lucide-react';
+import {
+  createReview,
+  getFavourites,
+  getOrders,
+  getProductById,
+  getProductReviews,
+  getProducts,
+  toggleFavourite
+} from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ToastProvider';
 import { formatCurrency, getDiscountAmount, getFinalPrice } from '../services/pricing';
+import ProductCard from '../components/ProductCard';
+import SectionHeading from '../components/SectionHeading';
 import StateCard from '../components/StateCard';
 
 const ProductDetailsPage = () => {
@@ -14,54 +24,94 @@ const ProductDetailsPage = () => {
   const { addToCart } = useCart();
   const { user } = useAuth();
   const { addToast } = useToast();
+  const token = localStorage.getItem('reforgedx-token');
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [saved, setSaved] = useState(false);
   const [reviewsData, setReviewsData] = useState({ reviews: [], averageRating: 0, totalReviews: 0 });
+  const [reviewsError, setReviewsError] = useState('');
+  const [relatedProducts, setRelatedProducts] = useState([]);
   const [myOrders, setMyOrders] = useState([]);
   const [reviewForm, setReviewForm] = useState({ orderId: '', rating: 5, title: '', description: '' });
   const [reviewImages, setReviewImages] = useState([]);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [loadedProductId, setLoadedProductId] = useState('');
+  const [productError, setProductError] = useState('');
+  const loading = loadedProductId !== resolvedProductId;
 
-  const token = localStorage.getItem('reforgedx-token');
+  const eligibleDeliveredOrders = useMemo(
+    () => myOrders.filter((order) => order.status === 'Delivered' && order.items?.some((item) => item.id === resolvedProductId)),
+    [myOrders, resolvedProductId]
+  );
 
-  const eligibleDeliveredOrders = useMemo(() => myOrders.filter((order) => order.status === 'Delivered' && order.items?.some((item) => item.id === resolvedProductId)), [myOrders, resolvedProductId]);
-
-  const refreshReviews = () => {
+  const refreshReviews = useCallback(() => {
     if (!resolvedProductId) return;
-    getProductReviews(resolvedProductId).then((response) => setReviewsData(response.data || { reviews: [], averageRating: 0, totalReviews: 0 }));
-  };
-
-  useEffect(() => {
-    if (!resolvedProductId) return;
-    getProductById(resolvedProductId).then((response) => {
-      setProduct(response.data);
-      setActiveImage(response.data.images?.[0] || '');
-    });
-    refreshReviews();
+    getProductReviews(resolvedProductId)
+      .then((response) => {
+        setReviewsData(response.data || { reviews: [], averageRating: 0, totalReviews: 0 });
+        setReviewsError('');
+      })
+      .catch((error) => setReviewsError(error.message || 'Could not load reviews.'));
   }, [resolvedProductId]);
 
   useEffect(() => {
-    if (!user || user.role === 'admin') return;
+    if (!resolvedProductId) return undefined;
+    let active = true;
+    getProductById(resolvedProductId)
+      .then((productResponse) => {
+        if (!active) return;
+        const nextProduct = productResponse.data;
+        setProduct(nextProduct);
+        setProductError('');
+        setActiveImage(nextProduct.images?.[0] || '');
+        setQuantity(1);
+        getProducts()
+          .then((productsResponse) => {
+            if (!active) return;
+            setRelatedProducts((productsResponse.data || [])
+              .filter((entry) => entry.id !== resolvedProductId && (!nextProduct.category || entry.category === nextProduct.category))
+              .slice(0, 4));
+          })
+          .catch(() => {
+            if (active) setRelatedProducts([]);
+          });
+      })
+      .catch((error) => {
+        if (active) {
+          setProduct(null);
+          setProductError(error.message || 'Could not load this product.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadedProductId(resolvedProductId);
+      });
+
+    refreshReviews();
+    return () => { active = false; };
+  }, [resolvedProductId, refreshReviews]);
+
+  useEffect(() => {
+    if (!user || user.role === 'admin') return undefined;
+    let active = true;
     getFavourites(token).then((response) => {
-      const ids = response.data?.favourites || [];
-      setSaved(ids.includes(resolvedProductId));
-    }).catch(() => setSaved(false));
+      if (active) setSaved((response.data?.favourites || []).includes(resolvedProductId));
+    }).catch(() => {
+      if (active) setSaved(false);
+    });
 
     getOrders(token).then((response) => {
+      if (!active) return;
       const data = response.data || [];
       setMyOrders(data);
       const firstEligible = data.find((order) => order.status === 'Delivered' && order.items?.some((item) => item.id === resolvedProductId));
-      if (firstEligible) {
-        setReviewForm((current) => ({ ...current, orderId: firstEligible.id }));
-      }
-    }).catch(() => setMyOrders([]));
+      if (firstEligible) setReviewForm((current) => ({ ...current, orderId: firstEligible.id }));
+    }).catch(() => {
+      if (active) setMyOrders([]);
+    });
+    return () => { active = false; };
   }, [token, user, resolvedProductId]);
-
-  if (!product) {
-    return <p className="text-stone-600">Loading product details...</p>;
-  }
 
   const handleSaveToggle = async () => {
     if (!user || user.role === 'admin') {
@@ -108,132 +158,167 @@ const ProductDetailsPage = () => {
     }
   };
 
+  if (loading) {
+    return <StateCard title="Loading product" description="Fetching product details from the catalog." />;
+  }
+  if (!product) {
+    return (
+      <StateCard
+        tone="error"
+        title="Product unavailable"
+        description={productError || 'This product could not be found.'}
+        action={<Link to="/products" className="brand-btn brand-btn-primary">Back to products</Link>}
+      />
+    );
+  }
+
   const canReview = user?.role === 'customer' && eligibleDeliveredOrders.length > 0;
   const isOutOfStock = (product.stock || 0) <= 0;
+  const images = product.images || [];
 
   return (
-    <div className="space-y-10">
-      <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-4xl border border-stone-200 bg-white p-6 shadow-sm">
-          <img src={activeImage} alt={product.name} className="aspect-square w-full rounded-3xl object-cover sm:h-[520px] sm:aspect-auto" />
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {product.images.map((image) => (
-              <button key={image} type="button" onClick={() => setActiveImage(image)} className="overflow-hidden rounded-3xl border border-stone-200">
-                <img src={image} alt="Product" className="h-24 w-full object-cover" />
-              </button>
-            ))}
+    <div className="space-y-14">
+      <Link to="/products" className="inline-flex items-center gap-2 text-sm font-medium text-stone-600 transition hover:text-emerald-700">
+        <ArrowLeft size={16} /> Back to products
+      </Link>
+
+      <section className="grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+        <div className="space-y-3">
+          <div className="overflow-hidden rounded-3xl border border-stone-200 bg-stone-100">
+            {activeImage ? (
+              <img src={activeImage} alt={product.name} className="aspect-square w-full object-cover sm:aspect-[5/4]" />
+            ) : (
+              <div className="flex aspect-square items-center justify-center text-sm text-stone-500">Image unavailable</div>
+            )}
           </div>
+          {images.length > 1 ? (
+            <div className="grid grid-cols-4 gap-3">
+              {images.map((image, index) => (
+                <button key={image} type="button" onClick={() => setActiveImage(image)} aria-label={`View product image ${index + 1}`} aria-pressed={activeImage === image} className={`overflow-hidden rounded-xl border-2 transition ${activeImage === image ? 'border-emerald-500' : 'border-transparent'}`}>
+                  <img src={image} alt="" className="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
-        <div className="min-w-0 space-y-6 rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-amber-700">{product.category}</p>
-              <h1 className="mt-3 break-words text-2xl font-semibold text-stone-900 sm:text-3xl">{product.name}</h1>
-            </div>
-            <div className="rounded-full bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900">{product.stock > 0 ? 'In stock' : 'Out of stock'}</div>
+        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.17em] text-emerald-700">{product.category}</p>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isOutOfStock ? 'bg-stone-100 text-stone-600' : 'bg-emerald-50 text-emerald-800'}`}>
+              {isOutOfStock ? 'Out of stock' : `${product.stock} available`}
+            </span>
           </div>
-
-          <div className="grid gap-3 rounded-3xl bg-stone-50 p-5">
-            <div className="flex items-center gap-3">
-              <p className="text-2xl font-semibold text-stone-900 sm:text-3xl">{formatCurrency(getFinalPrice(product.price, product.discount))}</p>
-              {product.discount ? <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-amber-800">-{product.discount}%</span> : null}
-            </div>
-            {product.discount ? <p className="text-sm text-stone-500 line-through">{formatCurrency(product.price)}</p> : null}
-            {product.discount ? <p className="text-sm text-stone-600">Save {formatCurrency(getDiscountAmount(product.price, product.discount))} today</p> : null}
-            <p className="text-sm text-stone-600">Dimensions: {product.dimensions}</p>
-            <p className="text-sm text-stone-600">Available colors: {product.colors.join(', ')}</p>
+          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-4xl">{product.name}</h1>
+          <div className="mt-5 flex flex-wrap items-baseline gap-3">
+            <p className="text-3xl font-semibold tracking-tight text-stone-900">{formatCurrency(getFinalPrice(product.price, product.discount))}</p>
+            {product.discount ? <><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Save {product.discount}%</span><span className="text-sm text-stone-500 line-through">{formatCurrency(product.price)}</span></> : null}
           </div>
+          {product.discount ? <p className="mt-2 text-sm text-stone-600">You save {formatCurrency(getDiscountAmount(product.price, product.discount))}.</p> : null}
+          <p className="mt-6 whitespace-pre-line text-sm leading-7 text-stone-600">{product.description}</p>
 
-          <p className="text-stone-600">{product.description}</p>
+          <dl className="mt-6 grid grid-cols-2 gap-3 border-y border-stone-200 py-5 text-sm">
+            <div><dt className="text-xs uppercase tracking-[0.12em] text-stone-500">Dimensions</dt><dd className="mt-1 font-medium text-stone-800">{product.dimensions || 'Not specified'}</dd></div>
+            <div><dt className="text-xs uppercase tracking-[0.12em] text-stone-500">Available colors</dt><dd className="mt-1 font-medium text-stone-800">{product.colors?.join(', ') || 'Not specified'}</dd></div>
+          </dl>
 
           {user?.role !== 'admin' ? (
-            <div className="flex flex-wrap gap-3">
+            <div className="mt-6 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="mr-auto text-sm font-medium text-stone-700">Quantity</span>
+                <button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((current) => Math.max(1, current - 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 disabled:opacity-40"><Minus size={15} /></button>
+                <span aria-live="polite" className="min-w-8 text-center font-semibold text-stone-900">{quantity}</span>
+                <button type="button" aria-label="Increase quantity" disabled={quantity >= Number(product.stock || 0)} onClick={() => setQuantity((current) => Math.min(Number(product.stock || 0), current + 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 disabled:opacity-40"><Plus size={15} /></button>
+              </div>
               <button
                 type="button"
-                onClick={() => addToCart(product)}
+                onClick={() => Array.from({ length: quantity }).forEach(() => addToCart(product))}
                 disabled={isOutOfStock}
-                className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-offset-2 sm:flex-none sm:px-6 ${isOutOfStock ? 'cursor-not-allowed bg-stone-300 text-stone-600' : 'cursor-pointer bg-stone-900 text-white hover:-translate-y-0.5 hover:bg-stone-700 active:scale-[0.98]'}`}
+                className="brand-btn brand-btn-primary w-full"
               >
-                Add to cart <ShoppingBag size={18} />
+                <ShoppingBag size={17} /> {isOutOfStock ? 'Out of stock' : 'Add to cart'}
               </button>
-              <button type="button" onClick={handleSaveToggle} className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-offset-2 sm:flex-none sm:px-6 ${saved ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-stone-300 text-stone-700 hover:bg-stone-100'}`}>
-                {saved ? 'Remove from favourites' : 'Save for later'} <Heart size={18} />
+              <button type="button" onClick={handleSaveToggle} className={`brand-btn w-full ${saved ? 'border border-emerald-200 bg-emerald-50 text-emerald-800' : 'brand-btn-secondary'}`}>
+                <Heart size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved to favourites' : 'Save to favourites'}
               </button>
             </div>
           ) : null}
 
-          <div className="grid gap-3 rounded-3xl border border-stone-200 bg-stone-50 p-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-stone-700"><Tag size={16} /> Popularity: {product.popularity}</div>
-            <div className="text-sm text-stone-600">Average rating: {reviewsData.averageRating} / 5 ({reviewsData.totalReviews} reviews)</div>
+          <div className="mt-6 flex items-center gap-2 text-sm text-stone-600">
+            <Tag size={15} className="text-emerald-700" />
+            Popularity: {product.popularity ?? 0}
+            <span className="mx-1 text-stone-300">·</span>
+            <Star size={15} className="text-emerald-700" fill="currentColor" />
+            {reviewsData.averageRating || 0} / 5 ({reviewsData.totalReviews || 0})
           </div>
         </div>
-      </div>
+      </section>
 
-      <section className="rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-semibold text-stone-900">Customer Reviews</h2>
-        <div className="mt-6 space-y-4">
-          {reviewsData.reviews.length === 0 ? <StateCard title="No approved reviews yet" description="Reviews will appear once approved by the admin team." /> : null}
+      <section className="space-y-5">
+        <SectionHeading eyebrow="Customer feedback" title="Product reviews" description="Reviews shared by customers after their orders." />
+        {reviewsError ? <StateCard tone="error" title="Unable to load reviews" description={reviewsError} /> : null}
+        {!reviewsError && reviewsData.reviews.length === 0 ? <StateCard title="No approved reviews yet" description="Customer reviews will appear here after they are approved." /> : null}
+        <div className="grid gap-4 md:grid-cols-2">
           {reviewsData.reviews.map((review) => (
-            <article key={review.id || review._id} className="rounded-3xl border border-stone-200 bg-stone-50 p-5">
+            <article key={review.id || review._id} className="rounded-2xl border border-stone-200 bg-white p-5">
               <div className="flex items-center gap-3">
-                {review.customerProfileImage ? <img src={review.customerProfileImage} alt={review.customerName || 'Customer'} className="h-11 w-11 rounded-full object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 text-xs font-semibold text-stone-700">{(review.customerName || 'RX').split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</div>}
+                {review.customerProfileImage ? <img src={review.customerProfileImage} alt="" className="h-10 w-10 rounded-full object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-xs font-semibold text-stone-700">{(review.customerName || 'RX').split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</div>}
                 <div>
-                  <p className="font-semibold text-stone-900">{review.customerName || 'Customer'}</p>
-                  <p className="text-xs text-stone-500">{review.reviewedAt ? new Date(review.reviewedAt).toLocaleDateString() : new Date(review.createdAt).toLocaleDateString()}</p>
+                  <p className="text-sm font-semibold text-stone-900">{review.customerName || 'Customer'}</p>
+                  <p className="text-xs text-stone-500">{review.reviewedAt ? new Date(review.reviewedAt).toLocaleDateString() : ''}</p>
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-1 text-amber-500">
-                {Array.from({ length: 5 }).map((_, index) => <Star key={index} size={16} fill={index < Number(review.rating || 0) ? 'currentColor' : 'none'} />)}
+              <div className="mt-3 flex gap-1 text-emerald-700" aria-label={`${review.rating} out of 5 stars`}>
+                {Array.from({ length: 5 }).map((_, index) => <Star key={index} size={15} fill={index < Number(review.rating || 0) ? 'currentColor' : 'none'} />)}
               </div>
-              {review.title ? <p className="mt-3 font-medium text-stone-900">{review.title}</p> : null}
-              <p className="mt-2 text-sm text-stone-700">{review.description}</p>
-              {review.images?.length ? (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {review.images.map((image) => <img key={image} src={image} alt="Review upload" className="h-20 w-20 rounded-2xl object-cover" />)}
-                </div>
-              ) : null}
+              {review.title ? <h3 className="mt-3 font-semibold text-stone-900">{review.title}</h3> : null}
+              {review.description ? <p className="mt-2 text-sm leading-6 text-stone-600">{review.description}</p> : null}
+              {review.images?.length ? <div className="mt-3 flex flex-wrap gap-2">{review.images.map((image) => <img key={image} src={image} alt="Customer review" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />)}</div> : null}
             </article>
           ))}
         </div>
       </section>
 
       {canReview ? (
-        <section className="rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
-          <h3 className="text-xl font-semibold text-stone-900">Write a review</h3>
+        <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-8">
+          <h2 className="text-xl font-semibold text-stone-900">Share your experience</h2>
           <form onSubmit={handleReviewSubmit} className="mt-5 space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
-              <label className="space-y-2 text-sm text-stone-700">
-                <span>Delivered order</span>
-                <select value={reviewForm.orderId} onChange={(event) => setReviewForm((current) => ({ ...current, orderId: event.target.value }))} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block space-y-1.5 text-sm font-medium text-stone-700">Delivered order
+                <select value={reviewForm.orderId} onChange={(event) => setReviewForm((current) => ({ ...current, orderId: event.target.value }))} className="brand-field">
                   {eligibleDeliveredOrders.map((order) => <option key={order.id} value={order.id}>{order.id}</option>)}
                 </select>
               </label>
-              <label className="space-y-2 text-sm text-stone-700">
-                <span>Rating</span>
-                <select value={reviewForm.rating} onChange={(event) => setReviewForm((current) => ({ ...current, rating: Number(event.target.value) }))} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none">
+              <label className="block space-y-1.5 text-sm font-medium text-stone-700">Rating
+                <select value={reviewForm.rating} onChange={(event) => setReviewForm((current) => ({ ...current, rating: Number(event.target.value) }))} className="brand-field">
                   {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value} Star{value > 1 ? 's' : ''}</option>)}
                 </select>
               </label>
             </div>
-            <label className="space-y-2 text-sm text-stone-700">
-              <span>Review title</span>
-              <input value={reviewForm.title} onChange={(event) => setReviewForm((current) => ({ ...current, title: event.target.value }))} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
+            <label className="block space-y-1.5 text-sm font-medium text-stone-700">Review title
+              <input value={reviewForm.title} onChange={(event) => setReviewForm((current) => ({ ...current, title: event.target.value }))} className="brand-field" />
             </label>
-            <label className="space-y-2 text-sm text-stone-700">
-              <span>Review description</span>
-              <textarea rows={4} value={reviewForm.description} onChange={(event) => setReviewForm((current) => ({ ...current, description: event.target.value }))} className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
+            <label className="block space-y-1.5 text-sm font-medium text-stone-700">Review
+              <textarea rows={4} value={reviewForm.description} onChange={(event) => setReviewForm((current) => ({ ...current, description: event.target.value }))} className="brand-field min-h-28 resize-y" />
             </label>
-            <label className="space-y-2 text-sm text-stone-700">
-              <span>Upload images (optional)</span>
-              <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(event) => setReviewImages(Array.from(event.target.files || []))} className="w-full text-sm" />
+            <label className="block space-y-1.5 text-sm font-medium text-stone-700">Images (optional)
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(event) => setReviewImages(Array.from(event.target.files || []))} className="block w-full text-sm text-stone-600 file:mr-4 file:rounded-full file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:font-semibold file:text-emerald-800 hover:file:bg-emerald-100" />
             </label>
-            <button type="submit" disabled={reviewSubmitting} className="rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{reviewSubmitting ? 'Submitting...' : 'Submit review'}</button>
+            <button type="submit" disabled={reviewSubmitting} className="brand-btn brand-btn-primary">{reviewSubmitting ? 'Submitting...' : 'Submit review'}</button>
           </form>
         </section>
       ) : null}
 
       {user?.role === 'customer' && !canReview ? <StateCard title="Review unavailable" description="You can review this product after a delivered order." /> : null}
+
+      {relatedProducts.length ? (
+        <section className="space-y-6">
+          <SectionHeading eyebrow="Keep exploring" title="More from this collection" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {relatedProducts.map((related) => <ProductCard key={related.id} product={related} />)}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 };

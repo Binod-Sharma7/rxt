@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, LogOut } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { LogOut, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from './ToastProvider';
@@ -19,7 +19,7 @@ const links = [
 ];
 
 const DefaultAvatar = ({ name = '' }) => (
-  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-200 text-xs font-semibold uppercase text-stone-700">
+  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-xs font-semibold uppercase text-stone-700">
     {name.trim()
       ? name
           .trim()
@@ -35,12 +35,15 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { cartItems } = useCart();
   const { addToast } = useToast();
 
   const isAdmin = user?.role === 'admin';
+  const isAuthRoute = ['/login', '/register', '/admin-login'].includes(location.pathname);
+  const cartCount = cartItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
 
   const visibleLinks = useMemo(() => {
     if (isAdmin) {
@@ -81,11 +84,10 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
-        {/* Logo and Brand */}
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-stone-200 bg-white">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="ReforgedX home">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-stone-200 bg-white">
             <img
               src={CLOUDINARY_LOGO_URL}
               alt="ReforgedX Logo"
@@ -97,40 +99,37 @@ const Navbar = () => {
           </div>
 
           <div className="min-w-0">
-            <p className="text-base font-semibold text-stone-900 sm:text-lg">
-              ReforgedX
+            <p className="text-base font-bold tracking-tight text-stone-900 sm:text-lg">
+              ReforgedX <span className="font-medium text-emerald-700">Technologies</span>
             </p>
-            <p className="hidden text-xs uppercase tracking-[0.3em] text-stone-500 min-[400px]:block">
-              We See Waste As A Resource
+            <p className="hidden text-[10px] font-medium uppercase tracking-[0.18em] text-stone-500 min-[420px]:block">
+              We see waste as a resource
             </p>
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-6 lg:flex">
-          {visibleLinks.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                isActive
-                  ? 'font-semibold text-stone-900'
-                  : 'text-stone-600 hover:text-stone-900'
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
+        {!isAuthRoute ? (
+          <nav aria-label="Main navigation" className="hidden items-center gap-5 xl:flex">
+            {visibleLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={({ isActive }) => `site-nav-link ${isActive ? 'active' : ''}`}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        ) : null}
 
-        {/* Right Side Actions */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {!isAuthRoute ? <div className="flex shrink-0 items-center gap-2">
           {!isAdmin && (
             <>
               <Link
                 to="/products"
                 aria-label="Search products"
-                className="hidden min-h-11 min-w-11 rounded-full border border-stone-200 p-2 text-stone-700 sm:block"
+                className="hidden h-10 w-10 items-center justify-center rounded-full text-stone-600 transition hover:bg-stone-100 hover:text-emerald-700 sm:flex"
               >
                 <Search size={18} />
               </Link>
@@ -138,11 +137,11 @@ const Navbar = () => {
               <Link
                 to="/cart"
                 aria-label="Shopping cart"
-                className="relative min-h-11 min-w-11 rounded-full border border-stone-200 p-2 text-stone-700"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-stone-700 transition hover:bg-stone-100 hover:text-emerald-700"
               >
                 <ShoppingBag size={18} />
-                <span className="absolute -right-1 -top-1 rounded-full bg-amber-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                  {cartItems.length}
+                <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-emerald-600 px-1 py-0.5 text-center text-[10px] font-semibold text-white">
+                  {cartCount}
                 </span>
               </Link>
             </>
@@ -153,13 +152,13 @@ const Navbar = () => {
               <Link
                 to={isAdmin ? '/admin' : '/dashboard'}
                 aria-label="Profile"
-                className="min-h-11 min-w-11 rounded-full border border-stone-200 p-1 text-stone-700"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 transition hover:border-emerald-300"
               >
                 {user.profileImage ? (
                   <img
                     src={user.profileImage}
                     alt="Profile avatar"
-                    className="h-9 w-9 rounded-full object-cover"
+                    className="h-full w-full rounded-full object-cover"
                   />
                 ) : (
                   <DefaultAvatar name={user.name || ''} />
@@ -168,7 +167,7 @@ const Navbar = () => {
 
               <button
                 onClick={handleLogout}
-                className="hidden cursor-pointer items-center gap-2 rounded-full border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 transition duration-200 hover:-translate-y-0.5 hover:bg-stone-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
+                className="brand-btn brand-btn-secondary hidden sm:inline-flex"
                 disabled={loggingOut}
               >
                 <LogOut size={16} />
@@ -178,38 +177,35 @@ const Navbar = () => {
           ) : (
             <Link
               to="/login"
-              className="hidden rounded-full border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 sm:inline-flex"
+              className="brand-btn brand-btn-secondary hidden sm:inline-flex"
             >
               Login
             </Link>
           )}
 
-          {/* Mobile Menu Button */}
           <button
             onClick={() => setOpen((state) => !state)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-navigation"
-            className="min-h-11 min-w-11 rounded-full border border-stone-200 p-2 text-stone-700 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-700 transition hover:bg-stone-100 xl:hidden"
           >
-            <Menu size={18} />
+            {open ? <X size={19} /> : <Menu size={19} />}
           </button>
-        </div>
+        </div> : null}
       </div>
 
-      {/* Mobile Navigation */}
-      {open && (
-        <div id="mobile-navigation" className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
-          <div className="flex flex-col gap-3">
+      {!isAuthRoute && open && (
+        <div id="mobile-navigation" className="border-t border-stone-200 bg-white px-4 py-4 shadow-lg xl:hidden">
+          <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {visibleLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
+                end={link.to === '/'}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  isActive
-                    ? 'text-sm font-semibold text-stone-900'
-                    : 'text-sm font-medium text-stone-700'
+                  `rounded-xl px-3 py-3 text-sm transition ${isActive ? 'bg-stone-100 font-semibold text-stone-900' : 'font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`
                 }
               >
                 {link.label}
@@ -219,7 +215,7 @@ const Navbar = () => {
             {user ? (
               <button
                 onClick={handleLogout}
-                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-stone-700 transition duration-200 hover:text-stone-900 active:scale-[0.98] disabled:opacity-60"
+                className="mt-2 inline-flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
                 disabled={loggingOut}
               >
                 <LogOut size={16} />
@@ -229,9 +225,9 @@ const Navbar = () => {
               <Link
                 to="/login"
                 onClick={() => setOpen(false)}
-                className="text-sm font-medium text-stone-700"
+                className="mt-2 inline-flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
               >
-                Login
+                <UserRound size={16} /> Login or create account
               </Link>
             )}
           </div>

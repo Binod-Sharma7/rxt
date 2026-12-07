@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ToastProvider';
+import AuthPanel from '../components/AuthPanel';
 
 const AdminLoginPage = () => {
   const { user, loginAdmin, loading } = useAuth();
@@ -27,21 +28,29 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-xl rounded-4xl border border-stone-200 bg-white p-5 shadow-sm sm:p-10">
-      <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">Administrator login</h1>
-      <p className="mt-3 text-stone-600">This area is restricted to authorized administrators.</p>
-      <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-        {error ? <p className="rounded-3xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
-        <label className="block space-y-2">
-          <span className="text-sm font-medium text-stone-700">Email</span>
-          <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
-        </label>
-        <label className="block space-y-2">
-          <span className="text-sm font-medium text-stone-700">Password</span>
-          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required className="w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 outline-none" />
-        </label>
-        <button type="submit" disabled={loading} className="w-full rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white disabled:opacity-60">{loading ? 'Signing in...' : 'Sign in'}</button>
-      </form>
+    <div className="auth-layout">
+      <AuthPanel
+        eyebrow="ReforgedX workspace"
+        title="Manage the work behind every product."
+        description="Administrator access for managing the catalog, orders, and customer reviews."
+      />
+      <div className="auth-form-panel">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Restricted access</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-stone-900">Administrator sign in</h1>
+        <p className="mt-2 text-sm leading-6 text-stone-600">Sign in with an authorized administrator account.</p>
+        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+          {error ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-stone-700">Email</span>
+            <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required className="brand-field" />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-stone-700">Password</span>
+            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required className="brand-field" />
+          </label>
+          <button type="submit" disabled={loading} className="brand-btn brand-btn-primary w-full">{loading ? 'Signing in...' : 'Sign in'}</button>
+        </form>
+      </div>
     </div>
   );
 };

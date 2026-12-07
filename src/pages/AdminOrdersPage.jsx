@@ -8,11 +8,11 @@ import StateCard from '../components/StateCard';
 const statuses = ['Pending', 'Accepted', 'Printing', 'Packaging', 'Ready for Delivery', 'Out for Delivery', 'Delivered', 'Cancelled'];
 const statusStyles = {
   Pending: 'bg-amber-100 text-amber-800',
-  Accepted: 'bg-sky-100 text-sky-800',
-  Printing: 'bg-violet-100 text-violet-800',
+  Accepted: 'bg-emerald-50 text-emerald-800',
+  Printing: 'bg-lime-100 text-emerald-900',
   Packaging: 'bg-stone-100 text-stone-800',
-  'Ready for Delivery': 'bg-indigo-100 text-indigo-800',
-  'Out for Delivery': 'bg-cyan-100 text-cyan-800',
+  'Ready for Delivery': 'bg-emerald-100 text-emerald-800',
+  'Out for Delivery': 'bg-emerald-200 text-emerald-900',
   Delivered: 'bg-emerald-100 text-emerald-800',
   Cancelled: 'bg-rose-100 text-rose-800'
 };

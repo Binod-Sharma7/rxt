@@ -3,9 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import ProductCard from '../components/ProductCard';
-import SectionHeading from '../components/SectionHeading';
-import { getCategories, getProducts } from '../services/api';
 import StateCard from '../components/StateCard';
+import { getCategories, getProducts } from '../services/api';
 
 const ProductsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,91 +12,118 @@ const ProductsPage = () => {
   const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('popularity');
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
+  const selectedCategory = searchParams.get('category') || '';
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
     Promise.all([getProducts(), getCategories()])
       .then(([productsResponse, categoriesResponse]) => {
+        if (!active) return;
         setProducts(productsResponse.data || []);
         setCategories(categoriesResponse.data || []);
         setError('');
       })
-      .catch((fetchError) => setError(fetchError.message || 'Could not load products'));
+      .catch((fetchError) => {
+        if (active) setError(fetchError.message || 'Could not load products.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
-    if (selectedCategory) {
-      result = result.filter((product) => product.category === selectedCategory);
+    if (selectedCategory) result = result.filter((product) => product.category === selectedCategory);
+    if (query.trim()) {
+      const term = query.trim().toLowerCase();
+      result = result.filter((product) => `${product.name || ''} ${product.description || ''}`.toLowerCase().includes(term));
     }
-    if (query) {
-      const term = query.toLowerCase();
-      result = result.filter((product) => product.name.toLowerCase().includes(term) || product.description.toLowerCase().includes(term));
-    }
-    if (sort === 'price') {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sort === 'popularity') {
-      result.sort((a, b) => b.popularity - a.popularity);
-    } else if (sort === 'newest') {
-      result.sort((a, b) => b.id.localeCompare(a.id));
-    }
+    if (sort === 'price') result.sort((a, b) => a.price - b.price);
+    else if (sort === 'popularity') result.sort((a, b) => b.popularity - a.popularity);
+    else if (sort === 'newest') result.sort((a, b) => String(b.id).localeCompare(String(a.id)));
     return result;
   }, [products, query, selectedCategory, sort]);
 
   const handleCategorySelect = (categoryId) => {
     const nextCategory = selectedCategory === categoryId ? '' : categoryId;
-    setSelectedCategory(nextCategory);
-    if (nextCategory) {
-      setSearchParams({ category: nextCategory });
-    } else {
-      setSearchParams({});
-    }
+    if (nextCategory) setSearchParams({ category: nextCategory });
+    else setSearchParams({});
   };
 
-  return (
-    <div className="space-y-10">
-      <PageHeader eyebrow="Collections" title="Browse our products by category" description="Search by product name, price, or popularity and discover premium recycled pieces for homes, gifts, and custom projects." />
+  const currentCategory = categories.find((category) => category.id === selectedCategory);
 
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <aside className="rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.25em] text-stone-700">
-            <SlidersHorizontal size={16} /> Filters
-          </div>
-          <div className="mt-6 space-y-2">
-            <button onClick={() => handleCategorySelect('')} className={`w-full rounded-full px-4 py-2 text-left text-sm font-medium ${selectedCategory === '' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700'}`}>
-              All Products
-            </button>
-            {categories.map((category) => (
-              <button key={category.id} onClick={() => handleCategorySelect(category.id)} className={`w-full rounded-full px-4 py-2 text-left text-sm font-medium ${selectedCategory === category.id ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700'}`}>
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="The catalog"
+        title="Thoughtful products, made with purpose."
+        description="Browse ReforgedX designs and discover pieces made through digital fabrication and creative manufacturing."
+      />
+
+      <section className="rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-600">
+          <SlidersHorizontal size={15} className="text-emerald-700" /> Browse collections
+        </div>
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {[{ id: '', name: 'All products' }, ...categories].map((category) => {
+            const active = selectedCategory === category.id;
+            return (
+              <button
+                key={category.id || 'all'}
+                type="button"
+                onClick={() => handleCategorySelect(category.id)}
+                aria-pressed={active}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${active ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-emerald-300 hover:text-emerald-700'}`}
+              >
                 {category.name}
               </button>
-            ))}
-          </div>
-        </aside>
-
-        <div className="space-y-6">
-          <div className="flex flex-col gap-4 rounded-4xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 md:flex-row md:items-center md:justify-between">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={18} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products" className="w-full rounded-full border border-stone-200 bg-stone-50 py-3 pl-12 pr-4 outline-none" />
-            </div>
-            <select value={sort} onChange={(event) => setSort(event.target.value)} className="w-full rounded-full border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none md:w-auto">
-              <option value="popularity">Sort by Popularity</option>
-              <option value="price">Sort by Price</option>
-              <option value="newest">Sort by Newest</option>
-            </select>
-          </div>
-
-          <SectionHeading eyebrow="Products" title={selectedCategory ? categories.find((category) => category.id === selectedCategory)?.name || 'Selected category' : 'All available products'} description="Each product page includes images, dimensions, stock status, colors, and a simple add-to-cart experience." />
-
-          {error ? <StateCard tone="error" title="Unable to load products" description={error} /> : null}
-          <div className="grid min-w-0 gap-6 sm:grid-cols-2">
-            {!error && filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
-          </div>
-          {!error && filteredProducts.length === 0 ? <StateCard title="No products found" description="Try another search term or clear the current filters." /> : null}
+            );
+          })}
         </div>
-      </div>
+      </section>
+
+      <section className="space-y-5">
+        <div className="flex flex-col gap-4 rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
+          <label className="relative min-w-0 flex-1">
+            <span className="sr-only">Search products</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={18} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products" className="brand-field pl-11" />
+          </label>
+          <label className="flex items-center gap-3 text-xs font-medium text-stone-500">
+            Sort by
+            <select value={sort} onChange={(event) => setSort(event.target.value)} className="brand-field min-w-40">
+              <option value="popularity">Popularity</option>
+              <option value="price">Price</option>
+              <option value="newest">Newest</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">{currentCategory?.name || 'Product collection'}</p>
+            <h2 className="mt-1 text-xl font-semibold text-stone-900">{currentCategory ? `Explore ${currentCategory.name}` : 'All products'}</h2>
+          </div>
+          {!loading && !error ? <p className="text-sm text-stone-500">{filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}</p> : null}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-2xl border border-stone-200 bg-white"><div className="aspect-[4/3] bg-stone-100 sm:aspect-[3/2]" /><div className="space-y-2 p-2.5 sm:p-4"><div className="h-2.5 w-1/3 rounded-full bg-stone-100" /><div className="h-4 w-2/3 rounded-full bg-stone-100" /><div className="h-3 w-1/2 rounded-full bg-stone-100" /></div></div>)}
+          </div>
+        ) : error ? (
+          <StateCard tone="error" title="Unable to load products" description={error} />
+        ) : filteredProducts.length ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+          </div>
+        ) : (
+          <StateCard title="No products found" description="Try another search or choose a different collection." />
+        )}
+      </section>
     </div>
   );
 };
