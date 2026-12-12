@@ -61,7 +61,9 @@ const AdminOrdersPage = () => {
     const originalSubtotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
     const finalSubtotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0) * (1 - Number(item.discount || 0) / 100), 0);
     const orderType = order.orderType || (order.imageFile || order.stlFile ? 'Custom Order' : 'Standard Order');
-    const paymentStatus = order.paymentMethod === 'Cash On Delivery'
+    const isCashPayment = order.paymentMethod === 'Cash' || order.paymentMethod === 'Cash On Delivery';
+    const isOnlinePayment = order.paymentMethod === 'Online' || order.paymentMethod?.toLowerCase().includes('esewa');
+    const paymentStatus = isCashPayment
       ? (order.status === 'Delivered' ? 'Completed' : 'Cash On Delivery Pending')
       : (order.paymentStatus || 'Pending');
 
@@ -80,6 +82,8 @@ const AdminOrdersPage = () => {
       displayDescription: order.description || order.notes || '—',
       displayEstimatedDelivery: order.estimatedDelivery || '3-5 business days',
       displayOrderDate: orderTimestamp(order),
+      isCashPayment,
+      displayPaymentMethod: isOnlinePayment ? 'Online' : order.paymentMethod,
       paymentStatus,
       amountPaid: paymentStatus === 'Completed' ? Number(order.total || finalSubtotal || 0) : Number(order.amountPaid || 0),
       remainingAmount: paymentStatus === 'Completed' ? 0 : Number(order.remainingAmount ?? Math.max(0, Number(order.total || finalSubtotal || 0) - Number(order.amountPaid || 0)))
@@ -273,16 +277,16 @@ const AdminOrdersPage = () => {
 
           {/* Payment info */}
           <div className="flex flex-wrap items-center gap-3 text-sm text-stone-600">
-            {order.paymentMethod === 'Cash On Delivery' ? (
+            {order.isCashPayment ? (
               <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-                Payment: Cash On Delivery
+                Payment: Cash
               </span>
             ) : (
               <>
                 <span className="inline-flex rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-stone-700">
                   {order.paymentStatus || 'Pending'}
                 </span>
-                <span>via {order.paymentMethod}</span>
+                {order.displayPaymentMethod && <span>via {order.displayPaymentMethod}</span>}
                 {!order.isCustomOrder && <span>Paid: NPR {Number(order.amountPaid || 0).toLocaleString()}</span>}
                 {!order.isCustomOrder && order.remainingAmount > 0 && <span>Due: NPR {Number(order.remainingAmount).toLocaleString()}</span>}
               </>

@@ -23,7 +23,7 @@ const CheckoutPage = () => {
   const { cartItems, clearCart } = useCart();
   const navigate = useNavigate();
 
-  const [paymentMethod, setPaymentMethod] = useState('eSewa');
+  const [paymentMethod, setPaymentMethod] = useState('Online');
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -34,11 +34,12 @@ const CheckoutPage = () => {
   const [paymentScreenshot, setPaymentScreenshot] = useState(null);
   const [paymentConfirmation, setPaymentConfirmation] = useState(false);
   const [catalog, setCatalog] = useState([]);
+  const [showQrPreview, setShowQrPreview] = useState(false);
 
   const { addToast } = useToast();
 
  
-  const qrImage = 'https://res.cloudinary.com/jwoloh7i/image/upload/v1792059167/binodqr.jpg';
+  const qrImage = 'https://res.cloudinary.com/jwoloh7i/image/upload/v1797075988/Screenshot_6-12-2026_203254_.jpg';
 
   useEffect(() => {
     getProducts()
@@ -177,25 +178,15 @@ const CheckoutPage = () => {
       return;
     }
 
-    if (paymentMethod === 'FonePay') {
-      addToast('This payment method is coming soon.', 'error');
-      return;
-    }
-
-    if (paymentMethod === 'Bank Transfer') {
-      addToast('Bank Transfer will be available soon.', 'error');
-      return;
-    }
-
-    if (paymentMethod === 'eSewa' && !paymentConfirmation) {
+    if (paymentMethod === 'Online' && !paymentConfirmation) {
       addToast(
-        'Please confirm you have paid through eSewa before checkout.',
+        'Please confirm you have completed your online payment before checkout.',
         'error'
       );
       return;
     }
 
-    if (paymentMethod === 'eSewa' && !paymentScreenshot) {
+    if (paymentMethod === 'Online' && !paymentScreenshot) {
       addToast('Please upload your payment screenshot.', 'error');
       return;
     }
@@ -214,7 +205,7 @@ const CheckoutPage = () => {
           total,
           paymentMethod,
           paymentStatus:
-            paymentMethod === 'Cash On Delivery'
+            paymentMethod === 'Cash'
               ? 'Cash On Delivery Pending'
               : 'Pending',
           amountPaid: 0,
@@ -229,7 +220,7 @@ const CheckoutPage = () => {
         localStorage.getItem('reforgedx-token')
       );
 
-      if (paymentMethod === 'eSewa' && paymentScreenshot) {
+      if (paymentMethod === 'Online' && paymentScreenshot) {
         const screenshotForm = new FormData();
 
         screenshotForm.append(
@@ -375,47 +366,29 @@ const CheckoutPage = () => {
               Payment method
             </p>
 
-            {['eSewa', 'FonePay', 'Bank Transfer', 'Cash On Delivery'].map(
-              (method) => (
-                <label
-                  key={method}
-                  className="flex items-center gap-3 rounded-3xl border border-stone-200 bg-white px-4 py-3"
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={method}
-                    checked={paymentMethod === method}
-                    onChange={() => setPaymentMethod(method)}
-                    disabled={
-                      method === 'FonePay' ||
-                      method === 'Bank Transfer'
-                    }
-                  />
+            {['Online', 'Cash'].map((method) => (
+              <label
+                key={method}
+                className="flex items-center gap-3 rounded-3xl border border-stone-200 bg-white px-4 py-3"
+              >
+                <input
+                  type="radio"
+                  name="payment"
+                  value={method}
+                  checked={paymentMethod === method}
+                  onChange={() => setPaymentMethod(method)}
+                />
 
-                  <span className="text-sm text-stone-700">
-                    {method}
-                  </span>
+                <span className="text-sm text-stone-700">
+                  {method}
+                </span>
+              </label>
+            ))}
 
-                  {method === 'FonePay' && (
-                    <span className="rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-700">
-                      Coming soon
-                    </span>
-                  )}
-
-                  {method === 'Bank Transfer' && (
-                    <span className="rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-700">
-                      Coming soon
-                    </span>
-                  )}
-                </label>
-              )
-            )}
-
-            {paymentMethod === 'eSewa' && (
+            {paymentMethod === 'Online' && (
               <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <p className="font-semibold">
-                  Please scan the QR code using your eSewa App.
+                  Please scan the QR code using your eSewa app to pay online.
                 </p>
 
                 <p className="mt-2">
@@ -430,13 +403,25 @@ const CheckoutPage = () => {
                   confirming your order.
                 </p>
 
-                {qrImage &&
-                qrImage !== 'esewaqr' ? (
-                  <img
-                    src={qrImage}
-                    alt="eSewa QR code"
-                    className="mt-4 h-48 w-48 rounded-2xl border border-emerald-200 bg-white object-contain"
-                  />
+                {qrImage && qrImage !== 'esewaqr' ? (
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      onClick={() => setShowQrPreview(true)}
+                      className="group block cursor-zoom-in text-left"
+                      aria-label="View QR code in fullscreen"
+                    >
+                      <img
+                        src={qrImage}
+                        alt="eSewa QR code"
+                        className="h-48 w-48 rounded-2xl border border-emerald-200 bg-white object-contain p-2 transition-transform duration-200 group-hover:scale-105"
+                      />
+
+                      <p className="mt-2 text-xs font-medium text-emerald-700">
+                        Click QR code to view and download
+                      </p>
+                    </button>
+                  </div>
                 ) : (
                   <div className="mt-4 rounded-2xl border border-dashed border-emerald-300 bg-white p-6 text-center text-emerald-700">
                     eSewa QR URL has not been configured yet.
@@ -558,18 +543,6 @@ const CheckoutPage = () => {
                 </div>
               </div>
             )}
-
-            {paymentMethod === 'FonePay' && (
-              <p className="rounded-3xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                This payment method is coming soon.
-              </p>
-            )}
-
-            {paymentMethod === 'Bank Transfer' && (
-              <p className="rounded-3xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                Bank Transfer will be available soon.
-              </p>
-            )}
           </div>
 
           <div className="rounded-[1.75rem] border border-stone-200 bg-stone-50 p-6">
@@ -604,6 +577,86 @@ const CheckoutPage = () => {
         </form>
       )}
       </div>
+
+      {/* Fullscreen eSewa QR Preview */}
+      {showQrPreview && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          onClick={() => setShowQrPreview(false)}
+          role="presentation"
+        >
+          <div
+            className="relative w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-8"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qr-preview-title"
+          >
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setShowQrPreview(false)}
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-2xl leading-none text-stone-700 transition hover:bg-rose-100 hover:text-rose-600"
+              aria-label="Close QR preview"
+            >
+              &times;
+            </button>
+
+            {/* Heading */}
+            <div className="mb-6 pr-10 text-center">
+              <h2
+                id="qr-preview-title"
+                className="text-xl font-bold text-stone-900"
+              >
+                eSewa Payment QR
+              </h2>
+
+              <p className="mt-1 text-sm text-stone-500">
+                Scan or download this QR code to make payment.
+              </p>
+            </div>
+
+            {/* Large QR Image */}
+            <div className="flex justify-center rounded-2xl bg-stone-50 p-4">
+              <img
+                src={qrImage}
+                alt="eSewa Payment QR Code"
+                className="max-h-[65vh] w-full max-w-sm rounded-xl object-contain"
+              />
+            </div>
+
+            {/* Download Button */}
+            <a
+              href={qrImage}
+              download="ReforgedX-eSewa-QR.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"
+                />
+              </svg>
+
+              Download QR Code
+            </a>
+
+            <p className="mt-3 text-center text-xs text-stone-500">
+              Download the QR image and use it while making your eSewa payment.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

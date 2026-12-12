@@ -46,7 +46,7 @@ const Footer = ({ compact = false }) => {
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-stone-400">Connect</h3>
         <p className="mt-5 text-sm text-stone-200">Lamachaur, Pokhara, Kaski, Nepal</p>
-        <a href="tel:+9779708669389" className="mt-2 inline-block text-sm text-stone-300 transition hover:text-emerald-300">+977 9708669389</a>
+        <a href="tel:+9779808761905" className="mt-2 inline-block text-sm text-stone-300 transition hover:text-emerald-300">9808761905</a>
         <Link to="/contact" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 transition hover:text-white">
           Contact our team <ArrowUpRight size={16} />
         </Link>

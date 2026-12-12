@@ -1,5 +1,8 @@
 export const isSupportedPaymentMethod = (paymentMethod) => (
-  paymentMethod === 'eSewa' || paymentMethod === 'Cash On Delivery'
+  paymentMethod === 'Online' ||
+  paymentMethod === 'Cash' ||
+  paymentMethod === 'eSewa' ||
+  paymentMethod === 'Cash On Delivery'
 );
 
 export const buildTrustedOrder = (requestedItems, catalog) => {

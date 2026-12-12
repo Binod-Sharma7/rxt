@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { buildTrustedOrder, isSupportedPaymentMethod, reserveStock } from './order.js';
 
 test('accepts only configured payment methods', () => {
+  assert.equal(isSupportedPaymentMethod('Online'), true);
+  assert.equal(isSupportedPaymentMethod('Cash'), true);
   assert.equal(isSupportedPaymentMethod('eSewa'), true);
   assert.equal(isSupportedPaymentMethod('Cash On Delivery'), true);
   assert.equal(isSupportedPaymentMethod('FonePay'), false);

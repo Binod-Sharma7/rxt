@@ -101,7 +101,9 @@ const DashboardPage = () => {
     const finalSubtotal = items.reduce((sum, item) => sum + getFinalPrice(item.price, item.discount) * Number(item.quantity || 0), 0);
     const discountAmount = Math.max(0, originalSubtotal - finalSubtotal);
     const discountPercentage = originalSubtotal ? Math.round((discountAmount / originalSubtotal) * 100) : Number(order.discount || 0);
-    const resolvedStatus = order.paymentMethod === 'Cash On Delivery'
+    const isCashPayment = order.paymentMethod === 'Cash' || order.paymentMethod === 'Cash On Delivery';
+    const isOnlinePayment = order.paymentMethod === 'Online' || order.paymentMethod?.toLowerCase().includes('esewa');
+    const resolvedStatus = isCashPayment
       ? (order.status === 'Delivered' ? 'Completed' : 'Cash On Delivery Pending')
       : (order.paymentStatus || 'Pending');
     const resolvedAmountPaid = resolvedStatus === 'Completed' ? Number(order.total || finalSubtotal || 0) : Number(order.amountPaid || 0);
@@ -116,6 +118,8 @@ const DashboardPage = () => {
       discountAmount,
       discountPercentage,
       resolvedPaymentStatus: resolvedStatus,
+      isCashPayment,
+      isOnlinePayment,
       resolvedAmountPaid,
       resolvedRemainingAmount,
       displayEstimatedDelivery: order.estimatedDelivery || '3-5 business days',
@@ -394,17 +398,17 @@ const DashboardPage = () => {
 
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              {order.paymentMethod === 'Cash On Delivery' ? (
+              {order.isCashPayment ? (
                 <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700">
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
-                  Payment: Cash On Delivery
+                  Payment: Cash
                 </span>
-              ) : order.paymentMethod?.toLowerCase().includes('esewa') ? (
+              ) : order.isOnlinePayment ? (
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 shadow-sm">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
                     ✓
                   </span>
-                  eSewa Payment · {order.resolvedPaymentStatus}
+                  Online Payment · {order.resolvedPaymentStatus}
                 </span>
               ) : (
                 <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${paymentTone(order.resolvedPaymentStatus)}`}>
@@ -412,7 +416,7 @@ const DashboardPage = () => {
                 </span>
               )}
 
-              {order.paymentMethod !== 'Cash On Delivery' && (
+              {!order.isCashPayment && (
                 <>
                   <span className="text-stone-500">
                     Paid: <strong className="text-stone-800">{formatCurrency(order.resolvedAmountPaid || 0)}</strong>

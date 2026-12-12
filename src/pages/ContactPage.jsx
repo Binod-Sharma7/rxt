@@ -72,18 +72,18 @@ const ContactPage = () => {
         <div className="rounded-3xl bg-stone-900 p-5 text-white sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Contact information</p>
           <div className="mt-6 space-y-3">
-            <a href="tel:+9779708669389" className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.08]">
+            <a href="tel:+9779808761905" className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.08]">
               <Phone size={19} className="mt-0.5 shrink-0 text-emerald-300" />
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-400">Phone</p>
-                <p className="mt-1 text-sm font-medium text-white">+977 9708669389</p>
+                <p className="mt-1 text-sm font-medium text-white">9808761905</p>
               </div>
             </a>
-            <a href="mailto:sharmabinod9844976377@gmail.com" className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.08]">
+            <a href="mailto:hello@reforgedx.com.np" className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.08]">
               <Mail size={19} className="mt-0.5 shrink-0 text-emerald-300" />
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-stone-400">Email</p>
-                <p className="mt-1 break-all text-sm font-medium text-white">sharmabinod9844976377@gmail.com</p>
+                <p className="mt-1 break-all text-sm font-medium text-white">hello@reforgedx.com.np</p>
               </div>
             </a>
             <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">

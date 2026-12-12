@@ -1035,7 +1035,7 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
     return res.status(400).json({ message: 'Please complete the required shipping details.', errors: validationErrors });
   }
 
-  const requestedPaymentMethod = req.body.paymentMethod || 'Cash On Delivery';
+  const requestedPaymentMethod = req.body.paymentMethod || 'Cash';
   if (requestedPaymentMethod === 'FonePay') {
     return res.status(400).json({ message: 'This payment method is coming soon.' });
   }
@@ -1060,7 +1060,7 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
     return res.status(409).json({ message: stockReservation.error });
   }
 
-  const isCod = requestedPaymentMethod === 'Cash On Delivery';
+  const isCod = requestedPaymentMethod === 'Cash' || requestedPaymentMethod === 'Cash On Delivery';
   const paymentStatus = isCod ? 'Cash On Delivery Pending' : (req.body.paymentStatus || 'Pending');
   const payload = {
     id: `order-${Date.now()}`,
@@ -1147,8 +1147,8 @@ app.post('/api/orders/:id/payment-screenshot', authenticateToken, paymentScreens
     if (order.userId !== req.user.id) {
       return res.status(403).json({ message: 'Forbidden' });
     }
-    if (order.paymentMethod !== 'eSewa') {
-      return res.status(400).json({ message: 'Payment screenshot is only required for eSewa payments' });
+    if (!['Online', 'eSewa'].includes(order.paymentMethod)) {
+      return res.status(400).json({ message: 'Payment screenshot is only required for online payments' });
     }
 
     const previousStorageId = order.paymentScreenshotStorageId;
@@ -1176,8 +1176,8 @@ app.post('/api/orders/:id/payment-screenshot', authenticateToken, paymentScreens
   if (order.userId !== req.user.id) {
     return res.status(403).json({ message: 'Forbidden' });
   }
-  if (order.paymentMethod !== 'eSewa') {
-    return res.status(400).json({ message: 'Payment screenshot is only required for eSewa payments' });
+  if (!['Online', 'eSewa'].includes(order.paymentMethod)) {
+    return res.status(400).json({ message: 'Payment screenshot is only required for online payments' });
   }
   const previousStorageId = order.paymentScreenshotStorageId;
   const screenshotAsset = await uploadPrivateAsset(req.file, 'payment-proofs', '/api/uploads/payments', 'image');
